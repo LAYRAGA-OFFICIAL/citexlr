@@ -1,7 +1,7 @@
 [package]
 name = "citexlr"
-version = "0.1.0"
-description = "CITEXLR - Lightweight Citation & Reference Manager"
+version = "0.2.0"
+description = "CITEXLR - Ultra-Lightweight Citation & Reference Manager"
 authors = ["LayRaga"]
 edition = "2021"
 

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capability for CITEXLR",
+  "description": "Default capability for CITEXLR v0.2.0",
   "windows": [
     "main"
   ],

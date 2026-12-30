@@ -1,24 +1,24 @@
-# CITEXLR v0.1.0
+# CITEXLR v0.2.0
 
 Aplikasi manajemen sitasi dan daftar pustaka desktop **super ringan** (Tauri v2 + Rust + WebView2, seri **LR**) dengan dukungan penuh **Microsoft Word**.
 
-## Fitur Utama
-- Tarik metadata otomatis dari **DOI** (Crossref API)
-- Koleksi/folder, favorit, pencarian cepat, catatan kutipan
-- Format sitasi **APA 7**, **IEEE**, dan **Harvard** (pilihan `dkk.` / `et al.`)
-- **Export Microsoft Word:** `Sources.xml` (impor ke *References → Manage Sources*) dan `Daftar_Pustaka_CITEXLR.doc` (*hanging indent*, Times New Roman 12pt)
-- Export standar: **`.bib`**, **`.ris`**, **`.json`**
-- **Audit Sitasi Otomatis** terhadap teks laporan (mendeteksi sitasi terpakai, belum terpakai, dan campuran `et al.` / `dkk.`)
+## Yang Baru di v0.2.0
+- **⚡ Kirim ke Word (1-Klik):** sinkronisasi langsung ke `%APPDATA%\Microsoft\Bibliography\Sources.xml` (otomatis membuat cadangan `Sources_backup_CITEXLR.xml`).
+- **Perbaikan `<b:Corporate>` otomatis:** instansi seperti *Kemantren Tegalrejo* & *Pemerintah Kota Yogyakarta* tidak pernah terbalik lagi di Word.
+- **Format 2 penulis akurat:** *Dewa & Azizah (2024)* tidak lagi tampil `Dewa dkk. (2024)`.
+- **Salin HTML/Rich Text ke Word:** cetak miring (*italic*) nama jurnal, volume, dan buku ikut terbawa saat ditempel ke Word.
+- **Tarik Otomatis Multi-ID:** mendukung **DOI** (Crossref), **arXiv ID**, dan **ISBN** (OpenLibrary).
+- **Import Universal:** mendukung **`.json`**, **`.bib` (BibTeX)**, dan **`.ris` (Zotero/Mendeley)**.
+- **Audit File `.docx` Langsung:** pilih file Word laporan Anda untuk mendeteksi sitasi yang dipakai, belum terpakai, dan campuran `et al.` / `dkk.`, lalu salin/ekspor daftar pustaka khusus yang terpakai saja.
+- **Fitur Produktivitas:** Mode Gelap/Terang, Status Baca, Sitasi Parentetik & Naratif, Bersihkan Duplikat, dan shortcut `Ctrl+K` / `Ctrl+N`.
 
-## Cara Push ke GitHub & Unduh `.exe`
+## Update di GitHub & Build `.exe`
+Timpa isi folder proyek Anda dengan isi ZIP ini, lalu jalankan:
 ```cmd
-git init
-git branch -M main
 git add .
-git commit -m "feat: initial CITEXLR v0.1.0"
-git remote add origin https://github.com/USERNAME_ANDA/citexlr.git
-git push -u origin main
-git tag v0.1.0
-git push origin v0.1.0
+git commit -m "feat: release CITEXLR v0.2.0"
+git push origin main
+git tag v0.2.0
+git push origin v0.2.0
 ```
-GitHub Actions otomatis membangun installer `*-setup.exe` dan `citexlr-portable.exe` pada tab **Actions** dan **Releases**.
+Unduh installer `*-setup.exe` dan `citexlr-portable.exe` dari tab **Releases** / **Actions** di GitHub.
