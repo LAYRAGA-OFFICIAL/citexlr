@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "CITEXLR",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "identifier": "dev.citexlr.app",
   "build": {
     "frontendDist": "../src"
@@ -9,11 +9,11 @@
   "app": {
     "windows": [
       {
-        "title": "CITEXLR v0.2.1 \u2014 Manajemen Sitasi & Daftar Pustaka",
+        "title": "CITEXLR v0.3.0 — Manajemen Sitasi & Kutipan PDF",
         "width": 1240,
         "height": 790,
         "minWidth": 900,
-        "minHeight": 600,
+        "minHeight": 580,
         "resizable": true
       }
     ],
@@ -29,6 +29,7 @@
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
+      "icons/128x128@2x.png",
       "icons/icon.ico"
     ]
   }
