@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.3.0-blue?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/version-v0.4.0-blue?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/stack-Tauri%20v2%20%7C%20Rust-orange?style=flat-square" alt="Stack" />
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" />
@@ -48,7 +48,7 @@ Semua data tersimpan **100% lokal** di perangkat Anda, sehingga pencarian dan pe
 
 1. Buka halaman **[Releases](https://github.com/LAYRAGA-OFFICIAL/citexlr/releases)** pada repositori ini.
 2. Unduh salah satu file berikut:
-   - **`CITEXLR_0.3.0_x64-setup.exe`** — installer resmi Windows (muncul di Start Menu & Desktop).
+   - **`CITEXLR_0.4.0_x64-setup.exe`** — installer resmi Windows (muncul di Start Menu & Desktop).
    - **`citexlr-portable.exe`** — versi portabel, langsung jalankan tanpa instalasi.
 3. Buka aplikasi **CITEXLR** dan siap digunakan.
 
@@ -120,6 +120,12 @@ Didistribusikan di bawah lisensi **MIT License**. Hak cipta © 2026 **[LAYRAGA O
 
 
 ## Changelog
+
+### `v0.4.0`
+- **Word Taskpane Add-in Lokal (`word-addin/`):** terhubung ke bridge Rust `http://127.0.0.1:47821` tanpa dependensi eksternal baru.
+- **Riset Online Gratis (OpenAlex API):** cari paper pendukung & klik **+ Tambah** langsung ke koleksi aktif.
+- **Detektor Klaim Tanpa Sitasi & Audit DOI / Retraction (Crossref):** tandai klaim angka tanpa sumber, referensi >5 tahun, DOI error, dan paper *retracted*.
+- **AI Gratis Hub (Auto-Failover `429`):** mendukung OpenRouter (`openrouter/free`), Google Gemini API (AI Studio), Groq, dan Mistral Free.
 
 ### `v0.3.0`
 - **Tarik Metadata URL OJS** (`<meta name="citation_*">`) lewat Rust `fetch_url_text` (bebas CORS).
