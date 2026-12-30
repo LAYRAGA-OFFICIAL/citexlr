@@ -76,7 +76,7 @@
       { name: "word/document.xml", data: `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${ps.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1701" w:right="1701" w:bottom="1701" w:left="2268"/></w:sectPr></w:body></w:document>` },
     ]);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "Daftar_Pustaka_CITEXLR_v030.docx"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "Daftar_Pustaka_CITEXLR_v040.docx"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 500);
     toast("✓ Daftar Pustaka .docx asli berhasil diunduh!");
   }
@@ -198,7 +198,7 @@
     if (footer) {
       const nav = document.createElement("div");
       nav.className = "v03-nav";
-      nav.innerHTML = `<div class="v03-lbl"><span>FITUR BARU</span><span class="v03-badge">v0.3.0</span></div>
+      nav.innerHTML = `<div class="v03-lbl"><span>FITUR BARU</span><span class="v03-badge">v0.4.0</span></div>
         <button class="v03-btn" data-o="ojs">🌐 Tarik URL OJS</button>
         <button class="v03-btn" data-o="docx">📄 Ekspor .docx & dkk↔et al.</button>
         <button class="v03-btn" data-o="pdf">🔎 Kutipan PDF & Halaman</button>`;
@@ -207,7 +207,7 @@
     }
     const m = document.createElement("div");
     m.id = "v03-modal"; m.className = "v03-modal hidden";
-    m.innerHTML = `<div class="v03-dialog"><div class="v03-head"><h3><img src="assets/logo.png" alt="" style="width:20px;height:20px;object-fit:contain"/> CITEXLR v0.3.0 Tools</h3><button id="v03-x" class="btn-outline" style="padding:4px 10px">Tutup</button></div>
+    m.innerHTML = `<div class="v03-dialog"><div class="v03-head"><h3><img src="assets/logo.png" alt="" style="width:20px;height:20px;object-fit:contain"/> CITEXLR v0.4.0 Tools</h3><button id="v03-x" class="btn-outline" style="padding:4px 10px">Tutup</button></div>
       <div class="v03-tabs"><button class="v03-tab" data-tab="ojs">🌐 Tarik URL OJS</button><button class="v03-tab" data-tab="docx">📄 .docx & dkk↔et al.</button><button class="v03-tab" data-tab="pdf">🔎 Kutipan & Halaman</button></div>
       <div id="v03-body" class="v03-body"></div></div>`;
     document.body.appendChild(m);
