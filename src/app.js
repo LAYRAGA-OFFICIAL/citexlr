@@ -3,7 +3,7 @@ const COL_KEY = "citexlr_cols_v1";
 const THEME_KEY = "citexlr_theme";
 
 let refs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-let collections = JSON.parse(localStorage.getItem(COL_KEY) || '["Bab I & II"]');
+let collections = JSON.parse(localStorage.getItem(COL_KEY) || '["Referensi Utama"]');
 let activeFilter = "all";
 let selectedId = null;
 let lastAuditUsed = [];
@@ -14,7 +14,18 @@ const $ = (s) => document.querySelector(s);
 const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
 document.documentElement.setAttribute("data-theme", savedTheme);
 
-const CORP_HINTS = /\b(kemantren|pemerintah|kementerian|dinas|badan|bps|who|unesco|ieee|iso|sekretariat|universitas|institut|lembaga|komisi|bappeda|pemkot|pemkab|pemprov)\b/i;
+const CORP_HINTS = /\b(kemantren|pemerintah|kementerian|dinas|badan|bps|who|unesco|ieee|iso|sekretariat|universitas|institut|lembaga|komisi|bappeda|pemkot|pemkab|pemprov|organization|ministry|department)\b/i;
+
+function getActiveCollection() {
+  if (activeFilter.startsWith("col:")) return activeFilter.slice(4);
+  return collections[0] || "";
+}
+
+function ensureCollection(name) {
+  const clean = (name || "").trim();
+  if (clean && !collections.includes(clean)) collections.push(clean);
+  return clean;
+}
 
 function isCorporate(r) {
   if (typeof r.corporate === "boolean") return r.corporate;
@@ -31,7 +42,7 @@ function toast(msg) {
   const el = $("#toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2600);
+  setTimeout(() => el.classList.remove("show"), 2700);
 }
 
 function uid() {
@@ -143,7 +154,7 @@ function getFiltered() {
     })
     .filter((r) => {
       if (!q) return true;
-      return [r.title, r.authors, r.year, r.source, r.doi, r.tags, r.notes].join(" ").toLowerCase().includes(q);
+      return [r.title, r.authors, r.year, r.source, r.doi, r.tags, r.notes, r.collection].join(" ").toLowerCase().includes(q);
     })
     .sort((a, b) => {
       if (sortMode === "year-desc") return (Number(b.year) || 0) - (Number(a.year) || 0);
@@ -162,21 +173,47 @@ function renderCounts() {
   $("#cnt-unread").textContent = refs.filter((r) => (r.status || "unread") === "unread").length;
 
   const colList = $("#collections-list");
+  const dl = $("#col-datalist");
   colList.innerHTML = "";
+  dl.innerHTML = "";
   collections.forEach((c) => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    dl.appendChild(opt);
+
+    const row = document.createElement("div");
+    row.className = "col-row";
     const btn = document.createElement("button");
     btn.className = "nav-btn" + (activeFilter === "col:" + c ? " active" : "");
     btn.dataset.filter = "col:" + c;
     const cnt = refs.filter((r) => (r.collection || "") === c).length;
     btn.innerHTML = `${esc(c)} <span>${cnt}</span>`;
     btn.onclick = () => setFilter("col:" + c, c);
-    colList.appendChild(btn);
+    row.appendChild(btn);
+
+    if (collections.length > 1) {
+      const del = document.createElement("button");
+      del.className = "col-del";
+      del.title = `Hapus koleksi "${c}"`;
+      del.textContent = "×";
+      del.onclick = (e) => {
+        e.stopPropagation();
+        if (!confirm(`Hapus koleksi "${c}"? Referensi di dalamnya tetap tersimpan di Semua Referensi.`)) return;
+        collections = collections.filter((x) => x !== c);
+        if (activeFilter === "col:" + c) activeFilter = "all";
+        save();
+        render();
+        toast(`Koleksi "${c}" dihapus`);
+      };
+      row.appendChild(del);
+    }
+    colList.appendChild(row);
   });
 }
 
 function setFilter(f, label) {
   activeFilter = f;
-  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === f));
+  document.querySelectorAll(".sidebar .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === f));
   $("#list-title").textContent = label || f;
   render();
 }
@@ -186,7 +223,7 @@ function render() {
   const list = getFiltered();
   const container = $("#ref-list");
   if (!list.length) {
-    container.innerHTML = `<div class="empty-state">Belum ada referensi. Tarik lewat DOI/arXiv/ISBN, tambah manual, atau Import (.json/.bib/.ris).</div>`;
+    container.innerHTML = `<div class="empty-state">Belum ada referensi di tampilan ini.<br/>Tarik lewat <strong>DOI / arXiv / ISBN</strong>, klik <strong>+ Tambah</strong>, atau <strong>Import (.json / .bib / .ris)</strong>.</div>`;
     $("#detail-pane").innerHTML = `<div class="empty-state">Pilih referensi untuk melihat detail, sitasi, atau catatan.</div>`;
     return;
   }
@@ -301,7 +338,7 @@ function openModal(r = null) {
   $("#f-authors").value = r?.authors || "";
   $("#f-corporate").checked = r ? isCorporate(r) : false;
   $("#f-source").value = r?.source || "";
-  $("#f-collection").value = r?.collection || "";
+  $("#f-collection").value = r ? (r.collection || "") : getActiveCollection();
   $("#f-volume").value = r?.volume || "";
   $("#f-issue").value = r?.issue || "";
   $("#f-pages").value = r?.pages || "";
@@ -340,19 +377,23 @@ function buildWordSourcesXml(list) {
       }).join("");
       authorXml = `<b:NameList>${persons}</b:NameList>`;
     }
+    const sourceTag = r.type === "journal"
+      ? `<b:JournalName>${esc(r.source)}</b:JournalName>`
+      : (r.type === "proceedings"
+          ? `<b:ConferenceName>${esc(r.source)}</b:ConferenceName>`
+          : `<b:Publisher>${esc(r.source)}</b:Publisher>`);
     return `<b:Source>
       <b:Tag>${tag}</b:Tag>
       <b:SourceType>${typeMap[r.type] || "JournalArticle"}</b:SourceType>
       <b:Author><b:Author>${authorXml}</b:Author></b:Author>
       <b:Title>${esc(r.title)}</b:Title>
       <b:Year>${esc(r.year)}</b:Year>
-      <b:JournalName>${esc(r.type === "journal" ? r.source : "")}</b:JournalName>
-      <b:Publisher>${esc(r.type !== "journal" ? r.source : "")}</b:Publisher>
-      <b:Volume>${esc(r.volume)}</b:Volume>
-      <b:Issue>${esc(r.issue)}</b:Issue>
-      <b:Pages>${esc(r.pages)}</b:Pages>
-      <b:DOI>${esc(r.doi)}</b:DOI>
-      <b:URL>${esc(r.url)}</b:URL>
+      ${r.source ? sourceTag : ""}
+      ${r.volume ? `<b:Volume>${esc(r.volume)}</b:Volume>` : ""}
+      ${r.issue ? `<b:Issue>${esc(r.issue)}</b:Issue>` : ""}
+      ${r.pages ? `<b:Pages>${esc(r.pages)}</b:Pages>` : ""}
+      ${r.doi ? `<b:DOI>${esc(r.doi)}</b:DOI>` : ""}
+      ${r.url ? `<b:URL>${esc(r.url)}</b:URL>` : ""}
     </b:Source>`;
   }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<b:Sources xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography" xmlns="http://schemas.openxmlformats.org/officeDocument/2006/bibliography">\n${items}\n</b:Sources>`;
@@ -360,14 +401,13 @@ function buildWordSourcesXml(list) {
 
 async function syncWordOneClick() {
   const list = getFiltered();
-  if (!list.length) return toast("Tidak ada referensi untuk dikirim ke Word");
+  if (!list.length) return toast("Tidak ada referensi pada tampilan ini untuk dikirim ke Word");
   const xml = buildWordSourcesXml(list);
   const tauriInvoke = window.__TAURI__?.core?.invoke || window.__TAURI__?.invoke;
   if (tauriInvoke) {
     try {
-      const path = await tauriInvoke("sync_word_sources", { xmlContent: xml });
-      toast(`Tersinkron ke Word! Restart Word lalu cek Manage Sources.`);
-      console.log("Synced to:", path);
+      await tauriInvoke("sync_word_sources", { xmlContent: xml });
+      toast(`✓ ${list.length} referensi dikirim ke Word! Restart Word lalu cek Manage Sources.`);
       return;
     } catch (e) {
       toast("Gagal sync otomatis: " + e);
@@ -407,10 +447,11 @@ function exportRis(list) {
   toast("File .ris diunduh");
 }
 
-// Smart Fetch: DOI / arXiv / ISBN
+// Smart Fetch: DOI / arXiv / ISBN (automatically saves into active collection!)
 async function fetchAutoId() {
   const raw = $("#doi-input").value.trim();
-  if (!raw) return toast("Tempel DOI, arXiv ID, atau ISBN");
+  if (!raw) return toast("Tempel DOI, arXiv ID, atau ISBN terlebih dahulu");
+  const targetCol = ensureCollection(getActiveCollection());
   $("#doi-status").textContent = "Mencari metadata...";
   try {
     let entry = null;
@@ -423,7 +464,7 @@ async function fetchAutoId() {
       const title = (ent.querySelector("title")?.textContent || id).replace(/\s+/g, " ").trim();
       const authors = Array.from(ent.querySelectorAll("author > name")).map((n) => n.textContent.trim()).join("; ");
       const year = (ent.querySelector("published")?.textContent || "").slice(0, 4) || String(new Date().getFullYear());
-      entry = { id: uid(), type: "journal", title, authors, source: `arXiv preprint arXiv:${id}`, year, volume: "", issue: "", pages: "", doi: "", url: `https://arxiv.org/abs/${id}`, collection: "Bab I & II", tags: "arXiv", notes: "", fav: false, status: "unread", corporate: false };
+      entry = { id: uid(), type: "journal", title, authors, source: `arXiv preprint arXiv:${id}`, year, volume: "", issue: "", pages: "", doi: "", url: `https://arxiv.org/abs/${id}`, collection: targetCol, tags: "arXiv", notes: "", fav: false, status: "unread", corporate: false };
     } else if (/^(97[89][\-\s]?)?[0-9\-]{9,17}[0-9Xx]$/.test(raw)) {
       const isbn = raw.replace(/[^0-9Xx]/g, "");
       const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
@@ -432,11 +473,11 @@ async function fetchAutoId() {
       if (!book) throw new Error("ISBN tidak ditemukan");
       const authors = (book.authors || []).map((a) => a.name).join("; ");
       const year = (book.publish_date || "").match(/\d{4}/)?.[0] || String(new Date().getFullYear());
-      entry = { id: uid(), type: "book", title: book.title || isbn, authors, source: (book.publishers?.[0]?.name || ""), year, volume: "", issue: "", pages: "", doi: raw, url: book.url || "", collection: "Bab I & II", tags: "ISBN, Buku", notes: "", fav: false, status: "unread", corporate: false };
+      entry = { id: uid(), type: "book", title: book.title || isbn, authors, source: (book.publishers?.[0]?.name || ""), year, volume: "", issue: "", pages: "", doi: raw, url: book.url || "", collection: targetCol, tags: "ISBN, Buku", notes: "", fav: false, status: "unread", corporate: false };
     } else {
       const doi = raw.replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
       const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
-      if (!res.ok) throw new Error("DOI tidak ditemukan");
+      if (!res.ok) throw new Error("DOI tidak ditemukan. Pastikan input berupa DOI (10.xxxx/...), bukan URL halaman web.");
       const { message: m } = await res.json();
       const authors = (m.author || []).map((a) => `${a.family || ""}, ${a.given || ""}`.replace(/,\s*$/, "")).join("; ");
       const year = m.issued?.["date-parts"]?.[0]?.[0] || new Date().getFullYear();
@@ -452,7 +493,7 @@ async function fetchAutoId() {
         pages: m.page || "",
         doi,
         url: m.URL || `https://doi.org/${doi}`,
-        collection: "Bab I & II",
+        collection: targetCol,
         tags: "", notes: "", fav: false, status: "unread", corporate: false
       };
     }
@@ -460,40 +501,42 @@ async function fetchAutoId() {
     selectedId = entry.id;
     save(); render();
     $("#doi-input").value = "";
-    $("#doi-status").textContent = "Berhasil ditambahkan!";
-    toast("Metadata otomatis berhasil ditarik");
+    $("#doi-status").textContent = `Masuk ke "${targetCol}"`;
+    toast(`✓ Ditambahkan ke koleksi "${targetCol}"`);
   } catch (e) {
     $("#doi-status").textContent = "Gagal mengambil data";
     toast("Error: " + e.message);
   }
 }
 
-// Parse .bib / .ris import
-function parseBibImport(txt) {
+// Robust .bib parser (handles nested braces & quoted values)
+function parseBibImport(txt, targetCol) {
   const blocks = txt.split(/@\w+\s*\{/i).slice(1);
   return blocks.map((b) => {
     const field = (name) => {
-      const m = b.match(new RegExp(name + "\\s*=\\s*[{\"]([^}\"]+)[}\"]", "i"));
-      return m ? m[1].trim() : "";
+      const m = b.match(new RegExp("\\b" + name + "\\s*=\\s*(\\{((?:[^{}]|\\{[^{}]*\\})*)\\}|\"([^\"]*)\"|(\\d{4}))", "i"));
+      return (m?.[2] ?? m?.[3] ?? m?.[4] ?? "").replace(/[{}]/g, "").trim();
     };
+    const title = field("title");
+    if (!title) return null;
     return {
       id: uid(),
-      type: /\bbook\b/i.test(b.slice(0, 20)) ? "book" : "journal",
-      title: field("title"),
+      type: /\bbook\b/i.test(b.slice(0, 20)) ? "book" : (/\binproceedings\b/i.test(b.slice(0, 24)) ? "proceedings" : "journal"),
+      title,
       authors: field("author").replace(/\s+and\s+/gi, "; "),
-      source: field("journal") || field("publisher") || field("booktitle"),
+      source: field("journal") || field("booktitle") || field("publisher"),
       year: field("year") || String(new Date().getFullYear()),
       volume: field("volume"),
       issue: field("number"),
       pages: field("pages"),
       doi: field("doi"),
       url: field("url"),
-      collection: "Import BibTeX", tags: "", notes: "", fav: false, status: "unread", corporate: false
+      collection: targetCol, tags: "BibTeX", notes: "", fav: false, status: "unread", corporate: false
     };
-  }).filter((x) => x.title);
+  }).filter(Boolean);
 }
 
-function parseRisImport(txt) {
+function parseRisImport(txt, targetCol) {
   return txt.split(/\nER\s*-/).map((b) => {
     const lines = b.split(/\r?\n/);
     const get = (k) => lines.filter((l) => l.startsWith(k + "  -")).map((l) => l.slice(6).trim());
@@ -512,12 +555,12 @@ function parseRisImport(txt) {
       pages: get("SP")[0] || "",
       doi: get("DO")[0] || "",
       url: get("UR")[0] || "",
-      collection: "Import RIS", tags: "", notes: "", fav: false, status: "unread", corporate: false
+      collection: targetCol, tags: "RIS", notes: "", fav: false, status: "unread", corporate: false
     };
   }).filter(Boolean);
 }
 
-// Pure-JS DOCX text extractor (reads word/document.xml using DecompressionStream)
+// Pure-JS DOCX text extractor
 async function extractDocxText(arrayBuffer) {
   const bytes = new Uint8Array(arrayBuffer);
   const view = new DataView(arrayBuffer);
@@ -568,8 +611,12 @@ $("#btn-sync-word").onclick = syncWordOneClick;
 
 $("#btn-add-col").onclick = () => {
   const name = prompt("Nama koleksi baru:");
-  if (name && !collections.includes(name.trim())) {
-    collections.push(name.trim()); save(); renderCounts();
+  const clean = (name || "").trim();
+  if (clean && !collections.includes(clean)) {
+    collections.push(clean);
+    save();
+    setFilter("col:" + clean, clean);
+    toast(`Koleksi "${clean}" dibuat dan aktif`);
   }
 };
 
@@ -588,8 +635,7 @@ $("#btn-dedupe").onclick = () => {
 $("#ref-form").onsubmit = (e) => {
   e.preventDefault();
   const id = $("#f-id").value;
-  const col = $("#f-collection").value.trim();
-  if (col && !collections.includes(col)) collections.push(col);
+  const col = ensureCollection($("#f-collection").value);
   const data = {
     id: id || uid(),
     type: $("#f-type").value,
@@ -613,7 +659,7 @@ $("#ref-form").onsubmit = (e) => {
   else refs.unshift(data);
   selectedId = data.id;
   save(); $("#ref-modal").close(); render();
-  toast(id ? "Perubahan disimpan" : "Referensi ditambahkan");
+  toast(id ? "Perubahan disimpan" : `Referensi disimpan ke "${col || "Semua Referensi"}"`);
 };
 
 $("#btn-copy-bib").onclick = () => copyBibList(getFiltered());
@@ -631,15 +677,26 @@ $("#file-import").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const text = await file.text();
+  const targetCol = ensureCollection(getActiveCollection());
   let added = 0;
   try {
     if (file.name.endsWith(".json")) {
       const arr = JSON.parse(text);
-      if (Array.isArray(arr)) { arr.forEach((x) => refs.push({ ...x, id: uid() })); added = arr.length; }
+      if (Array.isArray(arr)) {
+        arr.forEach((x) => {
+          const col = x.collection ? ensureCollection(x.collection) : targetCol;
+          refs.push({ ...x, id: uid(), collection: col });
+        });
+        added = arr.length;
+      }
     } else if (file.name.endsWith(".bib")) {
-      const arr = parseBibImport(text); arr.forEach((x) => refs.push(x)); added = arr.length;
+      const arr = parseBibImport(text, targetCol);
+      arr.forEach((x) => refs.push(x));
+      added = arr.length;
     } else if (file.name.endsWith(".ris")) {
-      const arr = parseRisImport(text); arr.forEach((x) => refs.push(x)); added = arr.length;
+      const arr = parseRisImport(text, targetCol);
+      arr.forEach((x) => refs.push(x));
+      added = arr.length;
     }
     save(); render(); toast(`${added} referensi berhasil diimpor`);
   } catch (err) {
@@ -659,7 +716,7 @@ $("#file-docx").onchange = async (e) => {
   try {
     const txt = file.name.endsWith(".docx") ? await extractDocxText(await file.arrayBuffer()) : await file.text();
     $("#audit-text").value = txt;
-    $("#docx-status").textContent = `✓ ${file.name} berhasil dibaca (${txt.length} karakter)`;
+    $("#docx-status").textContent = `✓ ${file.name} berhasil dibaca (${txt.length.toLocaleString("id-ID")} karakter)`;
     $("#btn-run-audit").click();
   } catch (err) {
     $("#docx-status").textContent = "Gagal membaca .docx: " + err.message;
@@ -684,7 +741,7 @@ $("#btn-run-audit").onclick = () => {
   const hasEtAl = /et al\./i.test(raw);
   const hasDkk = /\bdkk\./i.test(raw);
   const warn = hasEtAl && hasDkk
-    ? `<div class="warn-bar">⚠️ Terdeteksi campuran <strong>et al.</strong> dan <strong>dkk.</strong> dalam naskah. Sebaiknya seragamkan salah satu.</div>`
+    ? `<div class="warn-bar">⚠️ Terdeteksi campuran <strong>et al.</strong> dan <strong>dkk.</strong> dalam naskah. Sebaiknya seragamkan salah satu menggunakan Find & Replace (<code>Ctrl+H</code>) di Word.</div>`
     : "";
   $("#audit-result").innerHTML = `
     ${warn}

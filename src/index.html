@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CITEXLR v0.2.0</title>
+  <title>CITEXLR v0.2.1</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
         <div class="logo">CX</div>
         <div>
           <strong>CITEXLR</strong>
-          <small>v0.2.0 • LR Series</small>
+          <small>v0.2.1 • LAYRAGA OFFICIAL</small>
         </div>
         <button id="btn-theme" class="icon-btn" title="Ganti Tema Gelap/Terang">◐</button>
       </div>
@@ -32,7 +32,7 @@
       <div class="sidebar-section">
         <div class="section-head">
           <span>KOLEKSI</span>
-          <button id="btn-add-col" title="Tambah Koleksi">+</button>
+          <button id="btn-add-col" title="Tambah Koleksi Baru">+</button>
         </div>
         <div id="collections-list" class="nav-group"></div>
       </div>
@@ -62,10 +62,10 @@
             <option value="harvard">Harvard</option>
           </select>
           <select id="etal-select" title="Penulisan Penulis Banyak (3+)">
-            <option value="dkk.">dkk.</option>
             <option value="et al.">et al.</option>
+            <option value="dkk.">dkk.</option>
           </select>
-          <button class="btn-primary" id="btn-new" title="Ctrl+N">+ Tambah</button>
+          <button class="btn-primary" id="btn-new" title="Tambah Manual (Ctrl+N)">+ Tambah</button>
         </div>
       </header>
 
@@ -80,7 +80,7 @@
           <div class="pane-head">
             <span id="list-title">Semua Referensi</span>
             <div class="export-bar">
-              <button class="chip-btn" id="btn-copy-bib" title="Salin rapi dengan cetak miring (Ctrl+C siap tempel ke Word)">Salin ke Word</button>
+              <button class="chip-btn" id="btn-copy-bib" title="Salin rapi dengan cetak miring (siap Ctrl+V ke Word)">Salin ke Word</button>
               <button class="chip-btn" id="btn-exp-word">Export .doc</button>
               <button class="chip-btn" id="btn-exp-xml">Sources.xml</button>
               <button class="chip-btn" id="btn-exp-bib">.bib</button>
@@ -127,13 +127,14 @@
         <label style="flex:1;">Penulis (pisahkan titik koma <code>;</code>, format: <code>Belakang, Depan</code>)
           <input id="f-authors" type="text" placeholder="Huang, L.; Yu, W.; Ma, W." required />
         </label>
-        <label class="check-inline" title="Centang untuk instansi seperti Kemantren Tegalrejo / Pemerintah Kota Yogyakarta">
+        <label class="check-inline" title="Centang untuk nama lembaga/instansi agar tidak terbalik di Microsoft Word">
           <input id="f-corporate" type="checkbox" /> Instansi
         </label>
       </div>
       <div class="grid-2">
         <label>Nama Jurnal / Penerbit / Konferensi <input id="f-source" type="text" /></label>
-        <label>Koleksi <input id="f-collection" type="text" placeholder="Contoh: Bab I & II" /></label>
+        <label>Koleksi <input id="f-collection" type="text" list="col-datalist" placeholder="Contoh: Bab 1 & 2" /></label>
+        <datalist id="col-datalist"></datalist>
       </div>
       <div class="grid-3">
         <label>Volume <input id="f-volume" type="text" /></label>
@@ -156,14 +157,14 @@
   <!-- Modal Audit Sitasi Word (.docx / Teks) -->
   <dialog id="audit-modal" class="wide-modal">
     <div class="audit-wrap">
-      <div class="pane-head">
-        <h3>Audit Sitasi Laporan Word (.docx / Teks)</h3>
+      <div class="pane-head" style="padding-left:0;padding-right:0;">
+        <h3 style="margin:0;">Audit Sitasi Laporan Word (.docx / Teks)</h3>
         <button class="btn-outline" id="btn-close-audit">Tutup</button>
       </div>
       <div class="audit-upload-row">
         <button class="btn-accent" id="btn-pick-docx">📄 Pilih File Word (.docx)</button>
         <input type="file" id="file-docx" accept=".docx,.txt" hidden />
-        <span id="docx-status" class="muted">Atau tempel teks Bab I/II/III langsung di kotak bawah.</span>
+        <span id="docx-status" class="muted">Atau tempel teks laporan langsung di kotak di bawah.</span>
       </div>
       <textarea id="audit-text" rows="7" placeholder="Tempel teks laporan di sini, atau pilih file .docx di atas untuk ekstraksi otomatis..."></textarea>
       <div class="audit-actions">
