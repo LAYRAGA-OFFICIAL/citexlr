@@ -1,4 +1,8 @@
-# CITEXLR — Manajemen Sitasi & Daftar Pustaka Super Ringan
+<p align="center">
+  <img src="assets/logo.png" alt="Logo CITEXLR" width="150" />
+</p>
+
+<h1 align="center">CITEXLR — Manajemen Sitasi & Daftar Pustaka Super Ringan</h1>
 
 <p align="center">
   <strong>Aplikasi desktop manajemen sitasi, referensi ilmiah, dan audit daftar pustaka Microsoft Word yang super ringan, cepat, 100% lokal, dan open-source.</strong><br/>
@@ -6,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.2.1-blue?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/version-v0.3.0-blue?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/stack-Tauri%20v2%20%7C%20Rust-orange?style=flat-square" alt="Stack" />
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" />
@@ -44,7 +48,7 @@ Semua data tersimpan **100% lokal** di perangkat Anda, sehingga pencarian dan pe
 
 1. Buka halaman **[Releases](https://github.com/LAYRAGA-OFFICIAL/citexlr/releases)** pada repositori ini.
 2. Unduh salah satu file berikut:
-   - **`CITEXLR_0.2.1_x64-setup.exe`** — installer resmi Windows (muncul di Start Menu & Desktop).
+   - **`CITEXLR_0.3.0_x64-setup.exe`** — installer resmi Windows (muncul di Start Menu & Desktop).
    - **`citexlr-portable.exe`** — versi portabel, langsung jalankan tanpa instalasi.
 3. Buka aplikasi **CITEXLR** dan siap digunakan.
 
@@ -113,3 +117,17 @@ git push origin v0.2.1
 
 ## Lisensi
 Didistribusikan di bawah lisensi **MIT License**. Hak cipta © 2026 **[LAYRAGA OFFICIAL](https://github.com/LAYRAGA-OFFICIAL)**.
+
+
+## Changelog
+
+### `v0.3.0`
+- **Tarik Metadata URL OJS** (`<meta name="citation_*">`) lewat Rust `fetch_url_text` (bebas CORS).
+- **Ekspor Daftar Pustaka `.docx` Asli** (Times New Roman 12pt, rata kiri, *hanging indent* 0.5 inci, pilihan spasi 1.0–2.0).
+- **Standarisasi `dkk. ↔ et al.`** cepat untuk teks laporan/skripsi.
+- **Indeks & Pencari Kutipan PDF Lokal + Nomor Halaman** (`(Penulis, Tahun, hlm. X)`).
+- Membawa penuh **logo maskot burung hantu *full-bleed*** (`assets/`, `src/assets/`, `src-tauri/icons/`).
+
+### `v0.2.2`
+- **Logo Maskot Burung Hantu Resmi LAYRAGA OFFICIAL:** ikon transparan *full-bleed* (tanpa bingkai/kotak/bayangan) kini diterapkan penuh di sidebar aplikasi, favicon, taskbar Windows, shortcut Desktop, installer NSIS (`icon.ico` multi-resolusi 16–256px), dan header `README.md` GitHub.
+- Sinkronisasi penuh versi aplikasi **`v0.2.2`** di `index.html`, `tauri.conf.json`, `Cargo.toml`, dan `README.md`.
